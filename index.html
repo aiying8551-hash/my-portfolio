@@ -1,11 +1,219 @@
 <!DOCTYPE html>
-<html>
+<html lang="th">
 <head>
-    <title>My Portfolio</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Portfolio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700;800&family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg: #0d1117;
+    --bg-panel: #11161f;
+    --line: #232a36;
+    --text: #e6edf3;
+    --text-dim: #8b96a5;
+    --accent: #7ee787;   /* terminal green */
+    --accent-2: #79c0ff; /* keyword blue */
+    --accent-3: #ffa657; /* string orange */
+    --accent-4: #d2a8ff; /* magenta */
+  }
+
+  *{ box-sizing: border-box; margin:0; padding:0; }
+
+  html{ scroll-behavior: smooth; }
+
+  body{
+    background: var(--bg);
+    background-image:
+      radial-gradient(circle at 15% 0%, rgba(126,231,135,0.05), transparent 40%),
+      radial-gradient(circle at 85% 100%, rgba(121,192,255,0.06), transparent 45%);
+    color: var(--text);
+    font-family: 'Sarabun', sans-serif;
+    line-height: 1.7;
+    min-height: 100vh;
+    padding: 48px 20px 80px;
+  }
+
+  .wrap{
+    max-width: 780px;
+    margin: 0 auto;
+  }
+
+  /* Top eyebrow bar - like an editor tab strip */
+  .tabbar{
+    display:flex;
+    align-items:center;
+    gap: 8px;
+    margin-bottom: 28px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: var(--text-dim);
+  }
+  .dot{ width:10px; height:10px; border-radius:50%; }
+  .dot.red{ background:#ff6b6b; }
+  .dot.yellow{ background:#ffd93d; }
+  .dot.green{ background:#7ee787; }
+  .tab-name{
+    margin-left: 10px;
+    padding: 4px 12px;
+    background: var(--bg-panel);
+    border: 1px solid var(--line);
+    border-bottom: none;
+    border-radius: 6px 6px 0 0;
+  }
+
+  /* Main terminal-style card */
+  .terminal{
+    background: var(--bg-panel);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.45);
+  }
+
+  .terminal-header{
+    padding: 22px 28px;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .path{
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: var(--accent-2);
+    letter-spacing: 0.02em;
+  }
+  .path .sep{ color: var(--text-dim); }
+
+  .hello{
+    margin-top: 14px;
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: 700;
+    font-size: clamp(22px, 4.2vw, 30px);
+    line-height: 1.5;
+    color: var(--text);
+  }
+  .hello .kw{ color: var(--accent-4); }
+  .hello .fn{ color: var(--accent-2); }
+  .hello .str{ color: var(--accent-3); }
+  .hello .cmt{ color: var(--text-dim); font-weight: 400; }
+
+  .body-content{ padding: 30px 28px 36px; }
+
+  .field{
+    display: grid;
+    grid-template-columns: 130px 1fr;
+    gap: 4px 18px;
+    align-items: baseline;
+    padding: 16px 0;
+    border-bottom: 1px dashed var(--line);
+  }
+  .field:last-child{ border-bottom: none; }
+
+  .field-key{
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    color: var(--accent);
+    white-space: nowrap;
+  }
+  .field-key::before{ content: "// "; color: var(--text-dim); }
+
+  .field-value{
+    font-size: 17px;
+    color: var(--text);
+    font-weight: 500;
+  }
+
+  .badge-row{
+    margin-top: 26px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .badge{
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    padding: 7px 14px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    color: var(--text-dim);
+    background: rgba(255,255,255,0.02);
+  }
+  .badge b{ color: var(--accent); font-weight: 600; }
+
+  .footer-note{
+    margin-top: 34px;
+    padding-top: 18px;
+    border-top: 1px solid var(--line);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: var(--text-dim);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .cursor{
+    display: inline-block;
+    width: 8px;
+    height: 15px;
+    background: var(--accent);
+    animation: blink 1.1s steps(2, start) infinite;
+  }
+  @keyframes blink{ to { visibility: hidden; } }
+
+  @media (max-width: 520px){
+    .field{ grid-template-columns: 1fr; }
+    .terminal-header, .body-content{ padding: 20px; }
+  }
+</style>
 </head>
 <body>
-    <h1>สวัสดีครับ นี่คืองานพอร์ตของกิตติพัฒน์ IT.3102</h1>
-    <p>ชื่อ-นามสกุล : นาย กิตติพัฒน์ ไชยเฟย</p>
-    <p>ตำแหน่ง : เป็นนักศึกษาโปลิสาขาเทคโนโลยีสารสนเทศ IT.3102</p>
+  <div class="wrap">
+
+    <div class="tabbar">
+      <span class="dot red"></span>
+      <span class="dot yellow"></span>
+      <span class="dot green"></span>
+      <span class="tab-name">portfolio.html</span>
+    </div>
+
+    <main class="terminal">
+      <div class="terminal-header">
+        <div class="path">~/students <span class="sep">/</span> it3102 <span class="sep">/</span> kittipat</div>
+        <h1 class="hello">
+          <span class="kw">const</span> <span class="fn">greet</span> = () <span class="kw">=&gt;</span><br>
+          &nbsp;&nbsp;<span class="str">"สวัสดีครับ นี่คือพอร์ตของกิตติพัฒน์"</span> <span class="cmt">// IT.3102</span>
+        </h1>
+      </div>
+
+      <div class="body-content">
+        <div class="field">
+          <div class="field-key">name</div>
+          <div class="field-value">นาย กิตติพัฒน์ ไชยเฟย</div>
+        </div>
+        <div class="field">
+          <div class="field-key">role</div>
+          <div class="field-value">นักศึกษาสาขาเทคโนโลยีสารสนเทศ (IT.3102)</div>
+        </div>
+        <div class="field">
+          <div class="field-key">status</div>
+          <div class="field-value">กำลังเรียนรู้และพัฒนาโปรเจกต์ด้าน IT</div>
+        </div>
+
+        <div class="badge-row">
+          <span class="badge"><b>IT</b> Information Technology</span>
+          <span class="badge"><b>Sec.</b> 3102</span>
+          <span class="badge"><b>Status</b> Student</span>
+        </div>
+
+        <div class="footer-note">
+          <span>$ echo "ยินดีต้อนรับสู่พอร์ตของผม"</span>
+          <span class="cursor"></span>
+        </div>
+      </div>
+    </main>
+
+  </div>
 </body>
-</html
+</html>
