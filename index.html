@@ -9,9 +9,11 @@
 <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700;800&family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <style>
   :root{
-    --bg: #0d1117;
-    --bg-panel: #11161f;
+    --bg: #0a0e14;
+    --bg-panel: #10151f;
+    --bg-panel-2: #0d1219;
     --line: #232a36;
+    --line-soft: #1a2029;
     --text: #e6edf3;
     --text-dim: #8b96a5;
     --accent: #7ee787;   /* terminal green */
@@ -26,19 +28,57 @@
 
   body{
     background: var(--bg);
-    background-image:
-      radial-gradient(circle at 15% 0%, rgba(126,231,135,0.05), transparent 40%),
-      radial-gradient(circle at 85% 100%, rgba(121,192,255,0.06), transparent 45%);
     color: var(--text);
     font-family: 'Sarabun', sans-serif;
     line-height: 1.7;
     min-height: 100vh;
-    padding: 48px 20px 80px;
+    padding: 56px 20px 90px;
+    position: relative;
+    overflow-x: hidden;
+  }
+
+  /* Animated grid + glow backdrop */
+  body::before{
+    content: "";
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(126,231,135,0.045) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(126,231,135,0.045) 1px, transparent 1px);
+    background-size: 42px 42px;
+    mask-image: radial-gradient(ellipse 80% 60% at 50% 20%, black 10%, transparent 70%);
+    pointer-events: none;
+    z-index: 0;
+  }
+  body::after{
+    content: "";
+    position: fixed;
+    inset: 0;
+    background:
+      radial-gradient(circle at 12% 8%, rgba(126,231,135,0.10), transparent 38%),
+      radial-gradient(circle at 88% 92%, rgba(121,192,255,0.10), transparent 42%),
+      radial-gradient(circle at 92% 10%, rgba(210,168,255,0.06), transparent 30%);
+    pointer-events: none;
+    z-index: 0;
   }
 
   .wrap{
     max-width: 780px;
     margin: 0 auto;
+    position: relative;
+    z-index: 1;
+  }
+
+  @keyframes riseIn{
+    from{ opacity: 0; transform: translateY(18px); }
+    to{ opacity: 1; transform: translateY(0); }
+  }
+  .anim{ animation: riseIn 0.6s cubic-bezier(.2,.8,.2,1) both; }
+  .anim-1{ animation-delay: .05s; }
+  .anim-2{ animation-delay: .15s; }
+  .anim-3{ animation-delay: .28s; }
+  @media (prefers-reduced-motion: reduce){
+    .anim, .cursor, .glow-ring{ animation: none !important; }
   }
 
   /* Top eyebrow bar - like an editor tab strip */
@@ -46,7 +86,7 @@
     display:flex;
     align-items:center;
     gap: 8px;
-    margin-bottom: 28px;
+    margin-bottom: 20px;
     font-family: 'JetBrains Mono', monospace;
     font-size: 12px;
     color: var(--text-dim);
@@ -54,7 +94,7 @@
   .dot{ width:10px; height:10px; border-radius:50%; }
   .dot.red{ background:#ff6b6b; }
   .dot.yellow{ background:#ffd93d; }
-  .dot.green{ background:#7ee787; }
+  .dot.green{ background:#7ee787; box-shadow: 0 0 8px rgba(126,231,135,0.7); }
   .tab-name{
     margin-left: 10px;
     padding: 4px 12px;
@@ -66,17 +106,61 @@
 
   /* Main terminal-style card */
   .terminal{
-    background: var(--bg-panel);
+    background: linear-gradient(180deg, var(--bg-panel), var(--bg-panel-2));
     border: 1px solid var(--line);
-    border-radius: 10px;
+    border-radius: 14px;
     overflow: hidden;
-    box-shadow: 0 20px 60px rgba(0,0,0,0.45);
+    box-shadow:
+      0 25px 70px rgba(0,0,0,0.55),
+      0 0 0 1px rgba(126,231,135,0.03) inset;
+    position: relative;
+  }
+  .terminal::before{
+    content: "";
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, var(--accent), var(--accent-2), var(--accent-4), transparent);
+    opacity: 0.8;
   }
 
   .terminal-header{
-    padding: 22px 28px;
-    border-bottom: 1px solid var(--line);
+    padding: 28px 28px 24px;
+    border-bottom: 1px solid var(--line-soft);
+    display: flex;
+    align-items: center;
+    gap: 20px;
   }
+
+  /* Avatar */
+  .avatar{
+    flex-shrink: 0;
+    width: 68px;
+    height: 68px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: 700;
+    font-size: 22px;
+    color: var(--bg);
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    position: relative;
+  }
+  .glow-ring{
+    position: absolute;
+    inset: -4px;
+    border-radius: 50%;
+    border: 1px solid rgba(126,231,135,0.4);
+    animation: pulse 2.4s ease-in-out infinite;
+  }
+  @keyframes pulse{
+    0%, 100%{ transform: scale(1); opacity: 0.6; }
+    50%{ transform: scale(1.12); opacity: 0; }
+  }
+
+  .header-text{ min-width: 0; }
 
   .path{
     font-family: 'JetBrains Mono', monospace;
@@ -87,11 +171,11 @@
   .path .sep{ color: var(--text-dim); }
 
   .hello{
-    margin-top: 14px;
+    margin-top: 10px;
     font-family: 'JetBrains Mono', monospace;
     font-weight: 700;
-    font-size: clamp(22px, 4.2vw, 30px);
-    line-height: 1.5;
+    font-size: clamp(16px, 3.4vw, 21px);
+    line-height: 1.6;
     color: var(--text);
   }
   .hello .kw{ color: var(--accent-4); }
@@ -99,7 +183,7 @@
   .hello .str{ color: var(--accent-3); }
   .hello .cmt{ color: var(--text-dim); font-weight: 400; }
 
-  .body-content{ padding: 30px 28px 36px; }
+  .body-content{ padding: 30px 28px 34px; }
 
   .field{
     display: grid;
@@ -108,7 +192,9 @@
     align-items: baseline;
     padding: 16px 0;
     border-bottom: 1px dashed var(--line);
+    transition: padding-left 0.2s ease;
   }
+  .field:hover{ padding-left: 4px; }
   .field:last-child{ border-bottom: none; }
 
   .field-key{
@@ -139,13 +225,48 @@
     border: 1px solid var(--line);
     color: var(--text-dim);
     background: rgba(255,255,255,0.02);
+    transition: border-color 0.2s ease, transform 0.2s ease, background 0.2s ease;
+  }
+  .badge:hover{
+    border-color: rgba(126,231,135,0.5);
+    background: rgba(126,231,135,0.06);
+    transform: translateY(-2px);
   }
   .badge b{ color: var(--accent); font-weight: 600; }
 
+  /* Skills array section */
+  .skills{
+    margin-top: 28px;
+    padding-top: 24px;
+    border-top: 1px solid var(--line-soft);
+  }
+  .skills-label{
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    color: var(--accent-3);
+    margin-bottom: 12px;
+  }
+  .skills-label::before{ content: "// "; color: var(--text-dim); }
+  .skill-list{
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+  }
+  .skill-list li{
+    padding: 6px 12px;
+    border-radius: 6px;
+    background: rgba(121,192,255,0.06);
+    border: 1px solid rgba(121,192,255,0.18);
+    color: var(--accent-2);
+  }
+
   .footer-note{
-    margin-top: 34px;
+    margin-top: 30px;
     padding-top: 18px;
-    border-top: 1px solid var(--line);
+    border-top: 1px solid var(--line-soft);
     font-family: 'JetBrains Mono', monospace;
     font-size: 12px;
     color: var(--text-dim);
@@ -162,29 +283,119 @@
   }
   @keyframes blink{ to { visibility: hidden; } }
 
+  /* Contact section - styled like a JSON object */
+  .contact{
+    margin-top: 24px;
+    background: linear-gradient(180deg, var(--bg-panel), var(--bg-panel-2));
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    overflow: hidden;
+    box-shadow: 0 25px 70px rgba(0,0,0,0.55);
+    position: relative;
+  }
+  .contact::before{
+    content: "";
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, var(--accent-3), var(--accent-4), transparent);
+    opacity: 0.8;
+  }
+
+  .contact-header{
+    padding: 18px 28px;
+    border-bottom: 1px solid var(--line-soft);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: var(--accent-2);
+    letter-spacing: 0.02em;
+  }
+
+  .contact-body{
+    padding: 24px 28px 30px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 14px;
+  }
+
+  .contact-body .brace{ color: var(--text-dim); }
+
+  .contact-list{
+    list-style: none;
+    margin: 10px 0 10px 18px;
+  }
+
+  .contact-item{
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 10px;
+    flex-wrap: wrap;
+    border-radius: 8px;
+    transition: background 0.2s ease;
+  }
+  .contact-item:hover{ background: rgba(255,255,255,0.03); }
+
+  .contact-key{ color: var(--accent-3); }
+  .contact-colon{ color: var(--text-dim); }
+  .contact-icon{
+    font-family: 'Sarabun', sans-serif;
+    margin-right: 2px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.04);
+  }
+
+  .contact-item a{
+    color: var(--accent);
+    text-decoration: none;
+    border-bottom: 1px dashed rgba(126,231,135,0.4);
+    transition: color 0.15s ease, border-color 0.15s ease;
+    word-break: break-all;
+  }
+  .contact-item a:hover,
+  .contact-item a:focus-visible{
+    color: #a9f5b2;
+    border-color: #a9f5b2;
+  }
+  .contact-item a:focus-visible{ outline: 2px solid var(--accent); outline-offset: 3px; }
+
+  .contact-comma{ color: var(--text-dim); }
+
   @media (max-width: 520px){
     .field{ grid-template-columns: 1fr; }
     .terminal-header, .body-content{ padding: 20px; }
+    .contact-header, .contact-body{ padding: 18px 20px; }
+    .terminal-header{ flex-direction: column; align-items: flex-start; gap: 14px; }
   }
 </style>
 </head>
 <body>
   <div class="wrap">
 
-    <div class="tabbar">
+    <div class="tabbar anim anim-1">
       <span class="dot red"></span>
       <span class="dot yellow"></span>
       <span class="dot green"></span>
       <span class="tab-name">portfolio.html</span>
     </div>
 
-    <main class="terminal">
+    <main class="terminal anim anim-1">
       <div class="terminal-header">
-        <div class="path">~/students <span class="sep">/</span> it3102 <span class="sep">/</span> kittipat</div>
-        <h1 class="hello">
-          <span class="kw">const</span> <span class="fn">greet</span> = () <span class="kw">=&gt;</span><br>
-          &nbsp;&nbsp;<span class="str">"สวัสดีครับ นี่คือพอร์ตของกิตติพัฒน์"</span> <span class="cmt">// IT.3102</span>
-        </h1>
+        <div class="avatar">
+          <span class="glow-ring"></span>
+          KP
+        </div>
+        <div class="header-text">
+          <div class="path">~/students <span class="sep">/</span> it3102 <span class="sep">/</span> kittipat</div>
+          <h1 class="hello">
+            <span class="kw">const</span> <span class="fn">greet</span> = () <span class="kw">=&gt;</span><br>
+            &nbsp;&nbsp;<span class="str">"สวัสดีครับ นี่คือพอร์ตของกิตติพัฒน์"</span> <span class="cmt">// IT.3102</span>
+          </h1>
+        </div>
       </div>
 
       <div class="body-content">
@@ -207,12 +418,48 @@
           <span class="badge"><b>Status</b> Student</span>
         </div>
 
+        <div class="skills">
+          <div class="skills-label">skills</div>
+          <ul class="skill-list">
+            <li>HTML</li>
+            <li>CSS</li>
+            <li>JavaScript</li>
+            <li>Networking</li>
+            <li>Problem Solving</li>
+          </ul>
+        </div>
+
         <div class="footer-note">
           <span>$ echo "ยินดีต้อนรับสู่พอร์ตของผม"</span>
           <span class="cursor"></span>
         </div>
       </div>
     </main>
+
+    <section class="contact anim anim-2">
+      <div class="contact-header">~/students / it3102 / kittipat / contact.json</div>
+      <div class="contact-body">
+        <div class="brace">{</div>
+        <ul class="contact-list">
+          <li class="contact-item">
+            <span class="contact-icon">📧</span>
+            <span class="contact-key">"email"</span><span class="contact-colon">:</span>
+            <a href="mailto:stu67219010066@lannapoly.ac.th">stu67219010066@lannapoly.ac.th</a><span class="contact-comma">,</span>
+          </li>
+          <li class="contact-item">
+            <span class="contact-icon">📘</span>
+            <span class="contact-key">"facebook"</span><span class="contact-colon">:</span>
+            <a href="https://www.facebook.com/kittipat.chaifei" target="_blank" rel="noopener noreferrer">Kittiphat chaifei</a><span class="contact-comma">,</span>
+          </li>
+          <li class="contact-item">
+            <span class="contact-icon">💚</span>
+            <span class="contact-key">"line"</span><span class="contact-colon">:</span>
+            <span>@yourlineid</span>
+          </li>
+        </ul>
+        <div class="brace">}</div>
+      </div>
+    </section>
 
   </div>
 </body>
